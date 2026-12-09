@@ -24,6 +24,7 @@ from pipeline.config import (
     CONTOURS_TOLERANCE_DEG,
     DEPARTEMENT_SDIS,
     GRAND_FEU_HA,
+    PACA,
     PLAGE_PATROUILLE,
     SAISONS_CROISEES,
     SEUIL_REFERENCE,
@@ -247,6 +248,53 @@ def synthese(lec: Lecteur) -> dict:
     }
 
 
+def soutenance(lec: Lecteur) -> dict:
+    """Parcours de soutenance : les réponses à Q3 (seuil) et Q5 (comparaison) qu'aucune autre page ne porte.
+
+    Q3 : pour chaque niveau prévu la veille, combien de jours de bulletin du 13 ont connu au moins un feu.
+    Q5 : les départements de PACA et la France, à niveau de danger égal (saisons croisées) et sur 2006-2025.
+    """
+    par_niveau = lec.lignes(f"""
+        SELECT niveau, count(*) AS jours, count(*) FILTER (WHERE nb_feux > 0) AS jours_avec_feu,
+               sum(nb_feux) AS feux
+        FROM mart_jour_departement
+        WHERE code_dep = '{DEP}' AND niveau IS NOT NULL AND annee IN ({SAISONS})
+        GROUP BY niveau ORDER BY niveau""")
+    paca = ", ".join(f"'{d}'" for d in PACA)
+    jours_paca = lec.lignes(f"""
+        SELECT code_dep, any_value(nom_departement) AS nom,
+               count(*) FILTER (WHERE niveau IS NOT NULL)                                AS jours_bulletin,
+               count(*) FILTER (WHERE niveau >= {SEUIL_REFERENCE})                       AS jours_seuil,
+               count(*) FILTER (WHERE niveau >= {SEUIL_REFERENCE} AND nb_feux > 0)       AS jours_seuil_avec_feu,
+               coalesce(sum(nb_feux) FILTER (WHERE niveau >= {SEUIL_REFERENCE}), 0)      AS feux_jours_seuil
+        FROM mart_jour_departement
+        WHERE code_dep IN ({paca}) AND annee IN ({SAISONS}) AND feux_connus
+        GROUP BY code_dep""")
+    feux_paca = {l["code_dep"]: l for l in lec.lignes(f"""
+        SELECT code_dep, count(*) AS feux, count(*) FILTER (WHERE surface_ha > {GRAND_FEU_HA}) AS grands_feux,
+               min(annee) AS annee_debut, max(annee) AS annee_fin
+        FROM fait_feu_enrichi WHERE code_dep IN ({paca})
+        GROUP BY code_dep""")}
+    departements = [
+        {**j, **{k: v for k, v in feux_paca.get(j["code_dep"], {}).items() if k != "code_dep"}}
+        for j in sorted(jours_paca, key=lambda j: j["code_dep"])
+    ]
+    france = lec.ligne(f"""
+        SELECT count(DISTINCT code_dep)                              AS departements,
+               count(*)                                              AS jours_bulletin,
+               count(*) FILTER (WHERE niveau >= {SEUIL_REFERENCE})   AS jours_seuil
+        FROM mart_jour_departement WHERE niveau IS NOT NULL AND annee IN ({SAISONS})""")
+    return {
+        "saisons": list(SAISONS_CROISEES),
+        "seuil_reference": SEUIL_REFERENCE,
+        "grand_feu_ha": GRAND_FEU_HA,
+        "departement": DEP,
+        "par_niveau": par_niveau,
+        "paca": departements,
+        "france": france,
+    }
+
+
 # --- Glossaire ---
 
 
@@ -371,6 +419,7 @@ def exporter_web(exports: Path = EXPORTS, dossier: Path = WEB_DATA, hors_ligne: 
         ecrire(dossier, "jours.json", jours(lec)),
         ecrire(dossier, "carte.json", carte(lec)),
         ecrire(dossier, "synthese.json", synthese(lec)),
+        ecrire(dossier, "soutenance.json", soutenance(lec)),
         ecrire(dossier, "glossaire.json", glossaire()),
     ]
     source = DATA_RAW / "geo" / f"communes_{DEP}.geojson"
