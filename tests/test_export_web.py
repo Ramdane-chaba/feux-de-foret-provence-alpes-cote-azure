@@ -36,8 +36,35 @@ def ligne_seuil(web, seuil: int, annee: int, perimetre: str = "departement") -> 
 # --- 1. Valeurs de contrôle des fiches ---
 
 
+def test_soutenance_q3_jours_avec_feu_par_niveau(web):
+    """Q3 : plus le niveau prévu la veille est haut, plus la part des jours avec feu monte (13, 2024-2025)."""
+    niveaux = {n["niveau"]: (n["jours"], n["jours_avec_feu"], n["feux"]) for n in web["soutenance"]["par_niveau"]}
+    assert niveaux == {1: (59, 23, 40), 2: (103, 65, 138), 3: (68, 57, 131), 4: (10, 9, 46)}
+    assert sum(j for j, _, _ in niveaux.values()) == 240
+    parts = [a / j for j, a, _ in (niveaux[n] for n in (1, 2, 3, 4))]
+    assert parts == sorted(parts)
+
+
+def test_soutenance_q5_comparaison(web):
+    """Q5 : les chiffres de la section 4 de docs/recommandation.md."""
+    s = web["soutenance"]
+    paca = {d["code_dep"]: d for d in s["paca"]}
+    assert set(paca) == {"04", "05", "06", "13", "83", "84"}
+    assert paca["13"]["feux"] == 4302 and paca["83"]["feux"] == 2685
+    assert round(100 * paca["13"]["feux"] / sum(d["feux"] for d in paca.values())) == 40
+    assert round(100 * paca["13"]["grands_feux"] / paca["13"]["feux"], 1) == 8.2
+    assert (paca["13"]["jours_seuil"], paca["13"]["jours_seuil_avec_feu"]) == (78, 66)
+    assert round(100 * paca["13"]["jours_seuil"] / paca["13"]["jours_bulletin"], 1) == 32.5
+    assert s["france"]["departements"] == 96
+    assert round(100 * s["france"]["jours_seuil"] / s["france"]["jours_bulletin"], 1) == 3.1
+    # À danger égal (niveau 3 ou plus), le 13 a plus souvent un feu que le Var et le Vaucluse.
+    part = {c: d["jours_seuil_avec_feu"] / d["jours_seuil"] for c, d in paca.items() if d["jours_seuil"] >= 30}
+    assert set(part) == {"13", "83", "84"}
+    assert part["13"] > part["83"] and part["13"] > part["84"]
+
+
 def test_fichiers_ecrits(web):
-    assert {"accueil", "recit", "seuils", "jours", "carte", "synthese", "glossaire", "meta"} <= set(web)
+    assert {"accueil", "recit", "seuils", "jours", "carte", "synthese", "soutenance", "glossaire", "meta"} <= set(web)
 
 
 def test_accueil_chiffres_des_fiches(web):
