@@ -7,13 +7,14 @@
 
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { Barres, type Barre } from "../charts/Barres";
-import { COULEURS, MIN_JOURS_COMPARAISON, MOIS, MOIS_LONGS, NIVEAUX } from "../constantes";
+import { BandeMois, CartePrioritaires, CentJours, CourbeArbitrage, GrillesJours, Horloge, Sucettes, Anneau, type PointArbitrage } from "../charts/Soutenance";
+import { COULEURS, MIN_JOURS_COMPARAISON, NIVEAUX } from "../constantes";
+import { useContours } from "../lib/donnees";
 import { nombre, nombre1, periode, plageHeures, pluriel, pourcent } from "../lib/format";
 import { useHauteurDisponible } from "../lib/hooks";
 import { bornes, type ChiffresSoutenance, type DonneesSoutenance } from "../lib/soutenance";
 import type { Seuil } from "../types/donnees";
-import { ContenuInfobulle } from "./Infobulle";
+import { Legende } from "./Briques";
 import { Terme } from "./Glossaire";
 
 export interface Diapo {
@@ -63,101 +64,53 @@ function Graphique({ titre, source, children }: { titre: string; source: string;
 }
 
 const pct = (part: number, decimales: 0 | 1 = 0): string => pourcent(part, 1, decimales);
+/** Juin à septembre (janvier = 0). */
+const MOIS_ETE = [5, 6, 7, 8] as const;
 const hectaresSimples = (ha: number): string => `${Number.isInteger(ha) ? nombre(ha) : nombre1(ha)}\u00a0ha`;
 
-// --- Graphiques ---
+// --- Graphiques (un type de visuel par question, voir charts/Soutenance.tsx) ---
 
-function GraphiqueCommunes({ d, c }: { d: DonneesSoutenance; c: ChiffresSoutenance }): JSX.Element {
-  const hauteur = useHauteurDisponible(400, 240, 440);
-  const communes = d.recit.communes_hors_marseille.slice(0, c.communesPrioritaires + 7);
-  const barres: Barre[] = communes.map((commune) => ({
-    cle: commune.code_insee,
-    etiquette: commune.nom.length > 11 ? `${commune.nom.slice(0, 10)}.` : commune.nom,
-    valeur: commune.nb_feux,
-    couleur: commune.prioritaire ? COULEURS.accent : COULEURS.neutre,
-    infobulle: () => (
-      <ContenuInfobulle
-        surtitre={commune.prioritaire ? "Commune prioritaire" : "Autre commune"}
-        titre={commune.nom}
-        valeur={pluriel(commune.nb_feux, "feu")}
-        lignes={[{ libelle: "Part des feux hors Marseille", valeur: pourcent(commune.nb_feux, c.feuxHorsMarseille) }]}
-      />
-    ),
-  }));
+function GraphiqueCarte({ d }: { d: DonneesSoutenance }): JSX.Element {
+  const hauteur = useHauteurDisponible(420, 260, 470);
+  const contours = useContours(d.soutenance.departement);
+  if (contours.etat === "chargement") return <div className="squelette squelette--grand" style={{ height: hauteur }} />;
+  if (contours.etat === "erreur") return <p className="diapo__note">Fond de carte indisponible : relancer l'export web en ligne.</p>;
+  return <CartePrioritaires contours={contours.donnees} communes={d.carte.communes} hauteurMax={hauteur} />;
+}
+
+function GraphiqueHorloge({ d, c }: { d: DonneesSoutenance; c: ChiffresSoutenance }): JSX.Element {
+  const taille = useHauteurDisponible(480, 240, 380);
   return (
-    <Barres
-      barres={barres}
-      hauteur={hauteur}
-      largeurEtiquette={74}
-      description={`Feux de forêt par commune, ${c.anneeDebut}-${c.anneeFin}, hors Marseille. Les ${c.communesPrioritaires} communes prioritaires sont en orange.`}
-      separateur={{ apres: c.communesPrioritaires - 1, avant: `${c.communesPrioritaires} communes prioritaires`, ensuite: "autres communes" }}
-    />
+    <div className="diapo__centre">
+      <Horloge feuxParHeure={d.synthese.feux_par_heure.map((h) => h.nb_feux_couverts)} plage={c.plage} taille={taille} />
+    </div>
   );
 }
 
-function GraphiqueMois({ c }: { c: ChiffresSoutenance }): JSX.Element {
-  const hauteur = useHauteurDisponible(580, 160, 300);
-  const barres: Barre[] = c.feuxParMois.map((n, m) => ({
-    cle: String(m),
-    etiquette: MOIS[m]!,
-    valeur: n,
-    couleur: m >= 5 && m <= 8 ? COULEURS.accent : COULEURS.neutre,
-    infobulle: () => <ContenuInfobulle titre={MOIS_LONGS[m]!} valeur={pluriel(n, "feu")} lignes={[{ libelle: "Part de l'année", valeur: pourcent(n, c.feuxTotal) }]} />,
-  }));
-  return <Barres barres={barres} hauteur={hauteur} largeurEtiquette={34} description={`Feux de forêt par mois, ${c.anneeDebut}-${c.anneeFin}.`} />;
+function GraphiqueGrilles({ d }: { d: DonneesSoutenance }): JSX.Element {
+  const hauteur = useHauteurDisponible(330, 300, 470);
+  return <GrillesJours niveaux={d.soutenance.par_niveau} hauteurMax={hauteur} />;
 }
 
-function GraphiqueHeures({ d, c }: { d: DonneesSoutenance; c: ChiffresSoutenance }): JSX.Element {
-  const hauteur = useHauteurDisponible(580, 160, 300);
-  const [debut, fin] = c.plage;
-  const barres: Barre[] = d.synthese.feux_par_heure.map((h) => ({
-    cle: String(h.heure),
-    etiquette: `${h.heure} h`,
-    valeur: h.nb_feux_couverts,
-    couleur: h.heure >= debut && h.heure < fin ? COULEURS.accent : COULEURS.neutre,
-    infobulle: () => <ContenuInfobulle titre={`${h.heure} h - ${h.heure + 1} h`} valeur={pluriel(h.nb_feux_couverts, "feu")} note={`Jours de niveau ${c.seuilReference} ou plus`} />,
-  }));
-  return <Barres barres={barres} hauteur={hauteur} largeurEtiquette={34} description={`Feux par heure de première alerte, jours de niveau ${c.seuilReference} ou plus.`} />;
-}
-
-function GraphiqueNiveaux({ d }: { d: DonneesSoutenance }): JSX.Element {
-  const hauteur = useHauteurDisponible(400, 240, 420);
-  const barres: Barre[] = d.soutenance.par_niveau.map((n) => ({
-    cle: String(n.niveau),
-    etiquette: `${n.niveau} · ${NIVEAUX[n.niveau].nom}`,
-    valeur: (100 * n.jours_avec_feu) / Math.max(1, n.jours),
-    couleur: NIVEAUX[n.niveau].couleur,
-    etiquetteValeur: pourcent(n.jours_avec_feu, n.jours, 0),
-    infobulle: () => (
-      <ContenuInfobulle
-        surtitre={`Niveau ${n.niveau} prévu la veille`}
-        titre={NIVEAUX[n.niveau].nom}
-        valeur={`${nombre(n.jours_avec_feu)} jours avec feu sur ${nombre(n.jours)}`}
-        lignes={[{ libelle: "Feux partis ces jours-là", valeur: nombre(n.feux) }]}
-      />
-    ),
-  }));
-  return <Barres barres={barres} hauteur={hauteur} largeurEtiquette={120} titreY="% des jours avec au moins un feu" description="Part des jours avec au moins un feu, selon le niveau prévu la veille." />;
-}
-
-function GraphiqueComparaison({ d, c }: { d: DonneesSoutenance; c: ChiffresSoutenance }): JSX.Element {
-  const hauteur = useHauteurDisponible(560, 180, 320);
-  const comparables = d.soutenance.paca.filter((p) => p.jours_seuil >= MIN_JOURS_COMPARAISON).sort((a, b) => b.jours_seuil_avec_feu / b.jours_seuil - a.jours_seuil_avec_feu / a.jours_seuil);
-  const barres: Barre[] = comparables.map((p) => ({
-    cle: p.code_dep,
-    etiquette: `${p.nom} (${p.code_dep})`,
-    valeur: (100 * p.jours_seuil_avec_feu) / p.jours_seuil,
-    couleur: p.code_dep === c.dep.code_dep ? COULEURS.accent : COULEURS.neutre,
-    etiquetteValeur: pourcent(p.jours_seuil_avec_feu, p.jours_seuil, 0),
-    infobulle: () => (
-      <ContenuInfobulle
-        titre={p.nom}
-        valeur={`${nombre(p.jours_seuil_avec_feu)} jours avec feu sur ${nombre(p.jours_seuil)}`}
-        lignes={[{ libelle: "Feux ces jours-là", valeur: nombre(p.feux_jours_seuil) }]}
-      />
-    ),
-  }));
-  return <Barres barres={barres} hauteur={hauteur} largeurEtiquette={180} titreY={`% des jours de niveau ${c.seuilReference} ou plus avec au moins un feu`} description="Part des jours de danger élevé avec au moins un feu, par département." />;
+function GraphiqueArbitrage({ c }: { c: ChiffresSoutenance }): JSX.Element {
+  const hauteur = useHauteurDisponible(430, 260, 400);
+  const joursTotal = c.bilanReference.joursBulletin;
+  const points: PointArbitrage[] = [
+    { cle: "jamais", libelle: "Jamais de renfort", jours: 0, part: 0, repere: true },
+    ...c.bilans.map((b) => ({
+      cle: String(b.seuil),
+      libelle: `Niveau ${b.seuil} ou plus`,
+      jours: b.joursRenfort,
+      part: b.feuxCouverts / b.feuxPeriode,
+      choisi: b.seuil === c.bilanReference.seuil,
+      details: [
+        { libelle: "Feux manqués", valeur: nombre(b.feuxManques) },
+        { libelle: "Jours sans aucun feu", valeur: nombre(b.joursSansFeu) },
+      ],
+    })),
+    { cle: "toujours", libelle: "Renfort tous les jours", jours: joursTotal, part: 1, repere: true },
+  ];
+  return <CourbeArbitrage points={points} joursMax={joursTotal} hauteur={hauteur} />;
 }
 
 // --- Les diapos ---
@@ -299,6 +252,7 @@ export const DIAPOS: Diapo[] = [
     court: "Q1 Où",
     rendu: (c, d) => {
       const [min, max] = bornes(c.partPrioritairesParAnnee);
+      const tete = d.recit.communes_hors_marseille.filter((x) => x.prioritaire).slice(0, 5);
       return (
         <>
           <Question code="Q1 · Où ?">{QUESTIONS[0]!.question}</Question>
@@ -306,11 +260,27 @@ export const DIAPOS: Diapo[] = [
             {c.communesPrioritaires} communes sur {c.communesAvecFeu} concentrent {pourcent(c.feuxPrioritaires, c.feuxHorsMarseille, 0)} des feux
           </h2>
           <div className="diapo__corps">
-            <Graphique titre={`Feux de forêt par commune, ${c.anneeDebut}-${c.anneeFin}, hors Marseille`} source="Source : BDIFF.">
-              <GraphiqueCommunes d={d} c={c} />
+            <Graphique titre={`Les communes prioritaires, d'après les feux de forêt ${c.anneeDebut}-${c.anneeFin}`} source="Sources : BDIFF ; contours : API Découpage administratif.">
+              <GraphiqueCarte d={d} />
+              <Legende
+                entrees={[
+                  { libelle: `${c.communesPrioritaires} communes prioritaires`, couleur: COULEURS.accent },
+                  { libelle: "autres communes (plus foncé : moins de feux)", couleur: COULEURS.neutre },
+                  { libelle: "Marseille (BMPM)", couleur: COULEURS.surfaceHaute },
+                ]}
+              />
             </Graphique>
             <div className="diapo__pile">
-              <Chiffre valeur={`${pct(min)} à ${pct(max)}`} libelle={`des feux hors Marseille partent dans ces communes, selon les années (${c.anneeDebut}-${c.anneeFin})`} ton="accent" />
+              <Chiffre valeur={`${pct(min)} à ${pct(max)}`} libelle={`des feux hors Marseille partent dans ces communes chaque année (${c.anneeDebut}-${c.anneeFin})`} ton="accent" />
+              <ol className="diapo__classement">
+                {tete.map((x, i) => (
+                  <li key={x.code_insee}>
+                    <span>{i + 1}</span>
+                    {x.nom}
+                    <strong>{pluriel(x.nb_feux, "feu")}</strong>
+                  </li>
+                ))}
+              </ol>
               <PourVous>
                 <p>
                   <strong>Concentrer patrouilles et guet sur ces {c.communesPrioritaires} communes.</strong> Ce sont presque toujours les mêmes d'une année à
@@ -334,25 +304,21 @@ export const DIAPOS: Diapo[] = [
           <Question code="Q2 · Quand ?">{QUESTIONS[1]!.question}</Question>
           <h2 className="diapo__reponse">Les feux partent en été, et surtout l'après-midi</h2>
           <div className="diapo__corps diapo__corps--egal">
-            <Graphique titre={`Feux de forêt par mois, ${c.anneeDebut}-${c.anneeFin}`} source="Source : BDIFF, tout le département.">
-              <GraphiqueMois c={c} />
-              <p className="diapo__lecture">
-                <strong>{pourcent(c.feuxEte, c.feuxTotal, 0)}</strong> des feux partent de juin à septembre.
-              </p>
-            </Graphique>
-            <Graphique titre={`Feux par heure d'alerte, jours de niveau ${c.seuilReference} ou plus, ${periode(c.saisons)}`} source="Sources : BDIFF et Météo des forêts. Heure de la première alerte.">
-              <GraphiqueHeures d={d} c={c} />
-              <p className="diapo__lecture">
-                <strong>{pourcent(i2.numerateur, i2.denominateur)}</strong> des alertes tombent entre {plageHeures(c.plage[0], c.plage[1])}, soit {c.plage[1] - c.plage[0]} heures sur 24.
-              </p>
+            <div className="diapo__pile">
+              <Graphique titre={`Part des feux de chaque mois, ${c.anneeDebut}-${c.anneeFin}`} source="Source : BDIFF, tout le département.">
+                <BandeMois feuxParMois={c.feuxParMois} moisForts={MOIS_ETE} />
+              </Graphique>
+              <PourVous>
+                <p>
+                  <strong>Les jours de renfort, patrouiller de {plageHeures(c.plage[0], c.plage[1])}.</strong> Cette plage de {c.plage[1] - c.plage[0]} heures
+                  couvre {pourcent(i2.numerateur, i2.denominateur)} des alertes ; elle reste à caler sur vos plages actuelles.
+                </p>
+              </PourVous>
+            </div>
+            <Graphique titre={`Heure de première alerte, jours de niveau ${c.seuilReference} ou plus, ${periode(c.saisons)}`} source="Sources : BDIFF et Météo des forêts. Une part par heure, 0 h en haut.">
+              <GraphiqueHorloge d={d} c={c} />
             </Graphique>
           </div>
-          <PourVous>
-            <p>
-              <strong>Les jours de renfort, patrouiller de {plageHeures(c.plage[0], c.plage[1])}.</strong> C'est la plage qui couvre le plus d'alertes pour le
-              moins d'heures ; elle reste à caler sur vos plages actuelles.
-            </p>
-          </PourVous>
         </>
       );
     },
@@ -371,8 +337,8 @@ export const DIAPOS: Diapo[] = [
           <Question code="Q3 · Quel niveau ?">{QUESTIONS[2]!.question}</Question>
           <h2 className="diapo__reponse">Plus le niveau annoncé est haut, plus un feu est probable</h2>
           <div className="diapo__corps">
-            <Graphique titre={`Part des jours avec au moins un feu, selon le niveau annoncé la veille, ${periode(c.saisons)}`} source="Sources : BDIFF et Météo des forêts, Bouches-du-Rhône.">
-              <GraphiqueNiveaux d={d} />
+            <Graphique titre={`Les ${nombre(c.joursBulletin)} jours de bulletin ${periode(c.saisons)} : un carré par jour, plein si un feu est parti`} source="Sources : BDIFF et Météo des forêts, niveau annoncé la veille.">
+              <GraphiqueGrilles d={d} />
             </Graphique>
             <div className="diapo__pile">
               <p className="diapo__intertitre">Les deux plaintes de vos chefs de centre, vérifiées</p>
@@ -414,52 +380,50 @@ export const DIAPOS: Diapo[] = [
             Au niveau {ref.seuil}, le renfort couvre {pourcent(ref.feuxCouverts, ref.feuxPeriode, 0)} des feux pour {nombre(ref.joursRenfort)} jours en{" "}
             {c.saisons.length} saisons
           </h2>
-          <div className="diapo__seuils">
-            {c.bilans.map((b) => (
-              <div key={b.seuil} className={`diapo__seuil${b.seuil === ref.seuil ? " diapo__seuil--choisi" : ""}`}>
-                <p className="diapo__seuil-titre">
-                  <span className="diapo__pastille" style={{ background: NIVEAUX[b.seuil].couleur }} />
-                  {libelleSeuil(b.seuil)}
-                  {b.seuil === ref.seuil && <span className="badge badge--accent">Notre choix</span>}
+          <div className="diapo__corps">
+            <Graphique titre="Ce que coûte et ce que couvre chaque seuil" source={`Sources : BDIFF et Météo des forêts, ${periode(c.saisons)}. Feux de la période de publication de l'indice.`}>
+              <GraphiqueArbitrage c={c} />
+            </Graphique>
+            <div className="diapo__pile">
+              <table className="diapo__tableau">
+                <thead>
+                  <tr>
+                    <th>Seuil</th>
+                    {ref.saisons.map((s) => (
+                      <th key={s.annee}>{s.annee}</th>
+                    ))}
+                    <th>
+                      <Terme id="feu-manque">Manqués</Terme>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {c.bilans.map((b) => (
+                    <tr key={b.seuil} className={b.seuil === ref.seuil ? "diapo__tableau-choisi" : ""}>
+                      <th>
+                        <span className="diapo__pastille" style={{ background: NIVEAUX[b.seuil].couleur }} /> {libelleSeuil(b.seuil)}
+                      </th>
+                      {b.saisons.map((s) => (
+                        <td key={s.annee}>{pluriel(s.joursRenfort, "jour")}</td>
+                      ))}
+                      <td>{nombre(b.feuxManques)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <PourVous>
+                <p>
+                  <strong>Chaque niveau de plus économise des jours, mais laisse partir beaucoup plus de feux.</strong> Au même seuil, le nombre de jours change
+                  d'une saison à l'autre ({s1 && `${s1.joursRenfort} en ${s1.annee}`}, {s2 && `${s2.joursRenfort} en ${s2.annee}`}) : le budget doit prévoir une
+                  réserve.
                 </p>
-                <p className="diapo__seuil-valeur">{pourcent(b.feuxCouverts, b.feuxPeriode)}</p>
-                <p className="diapo__seuil-libelle">des feux couverts</p>
-                <dl className="diapo__seuil-details">
-                  <div>
-                    <dt>
-                      <Terme id="jour-de-renfort">Jours de renfort</Terme>
-                    </dt>
-                    <dd>{b.saisons.map((s) => `${s.joursRenfort} en ${s.annee}`).join(" · ")}</dd>
-                  </div>
-                  <div>
-                    <dt>
-                      <Terme id="feu-manque">Feux manqués</Terme>
-                    </dt>
-                    <dd>{nombre(b.feuxManques)}</dd>
-                  </div>
-                  <div>
-                    <dt>
-                      <Terme id="fausse-alerte">Jours sans aucun feu</Terme>
-                    </dt>
-                    <dd>
-                      {nombre(b.joursSansFeu)} sur {nombre(b.joursRenfort)}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            ))}
+                <p className="diapo__note">
+                  {nombre(c.feuxHorsPeriode)} feux sur {nombre(c.feux)} ({pourcent(c.feuxHorsPeriode, c.feux)}) partent hors de la période de l'indice : aucun
+                  seuil ne peut les couvrir.
+                </p>
+              </PourVous>
+            </div>
           </div>
-          <PourVous>
-            <p>
-              <strong>Chaque niveau de plus économise des jours, mais laisse partir beaucoup plus de feux.</strong> Et au même seuil, le nombre de jours change
-              d'une saison à l'autre ({s1 && `${s1.joursRenfort} en ${s1.annee}`}, {s2 && `${s2.joursRenfort} en ${s2.annee}`}) : un budget fixe doit prévoir une
-              réserve.
-            </p>
-            <p className="diapo__note">
-              {nombre(c.feuxHorsPeriode)} feux sur {nombre(c.feux)} ({pourcent(c.feuxHorsPeriode, c.feux)}) partent hors de la période de publication de l'indice
-              : aucun seuil ne peut les couvrir.
-            </p>
-          </PourVous>
         </>
       );
     },
@@ -469,41 +433,49 @@ export const DIAPOS: Diapo[] = [
     court: "Q5 Ailleurs",
     rendu: (c, d) => {
       const tauxGrands = c.autresPaca.map((p) => p.grands_feux / p.feux);
+      const comparables = d.soutenance.paca
+        .filter((p) => p.jours_seuil >= MIN_JOURS_COMPARAISON)
+        .sort((a, b) => b.jours_seuil_avec_feu / b.jours_seuil - a.jours_seuil_avec_feu / a.jours_seuil);
       const exclus = d.soutenance.paca.filter((p) => p.jours_seuil < MIN_JOURS_COMPARAISON);
       const maxExclus = Math.max(0, ...exclus.map((p) => p.jours_seuil));
+      const partDep = c.dep.jours_seuil / c.dep.jours_bulletin;
       return (
         <>
           <Question code="Q5 · Et ailleurs ?">{QUESTIONS[4]!.question}</Question>
           <h2 className="diapo__reponse">À danger égal, le département brûle plus souvent que ses voisins</h2>
-          <div className="diapo__corps">
-            <Graphique titre={`Jours de niveau ${c.seuilReference} ou plus avec au moins un feu, ${periode(c.saisons)}`} source="Sources : BDIFF et Météo des forêts.">
-              <GraphiqueComparaison d={d} c={c} />
+          <div className="diapo__corps diapo__corps--egal">
+            <Graphique titre={`Jours de niveau ${c.seuilReference} ou plus où au moins un feu est parti, ${periode(c.saisons)}`} source="Sources : BDIFF et Météo des forêts.">
+              <Sucettes departements={comparables} code={c.dep.code_dep} seuil={c.seuilReference} />
               {exclus.length > 0 && (
                 <p className="diapo__note">
                   Les {exclus.length} autres départements de PACA ont eu trop peu de jours de niveau {c.seuilReference} (au plus {maxExclus}) pour être comparés.
                 </p>
               )}
+              <div className="diapo__chiffres">
+                <Chiffre valeur={pourcent(c.dep.feux, c.feuxPaca, 0)} libelle={`des feux de forêt de PACA (${c.anneeDebut}-${c.anneeFin})`} ton="accent" />
+                <Chiffre
+                  valeur={pourcent(c.dep.grands_feux, c.dep.feux)}
+                  libelle={`de feux de plus de ${hectaresSimples(d.soutenance.grand_feu_ha)}, contre ${pct(Math.min(...tauxGrands), 1)} à ${pct(Math.max(...tauxGrands), 1)} ailleurs en PACA`}
+                />
+              </div>
             </Graphique>
             <div className="diapo__pile">
-              <Chiffre valeur={pourcent(c.dep.feux, c.feuxPaca, 0)} libelle={`des feux de forêt de PACA, ${c.anneeDebut}-${c.anneeFin}`} ton="accent" />
-              <Chiffre
-                valeur={pourcent(c.dep.grands_feux, c.dep.feux)}
-                libelle={`de feux de plus de ${hectaresSimples(d.soutenance.grand_feu_ha)}, contre ${pct(Math.min(...tauxGrands), 1)} à ${pct(Math.max(...tauxGrands), 1)} ailleurs en PACA`}
-              />
-              <Chiffre
-                valeur={pourcent(c.dep.jours_seuil, c.dep.jours_bulletin)}
-                libelle={`de jours de niveau ${c.seuilReference} ou plus, contre ${pct(c.partJoursSeuilFrance, 1)} en France`}
-                ton="alerte"
-              />
+              <Graphique titre={`Sur 100 jours de bulletin, combien de jours de niveau ${c.seuilReference} ou plus ?`} source={`Source : Météo des forêts, ${periode(c.saisons)}, ${nombre(d.soutenance.france.departements)} départements.`}>
+                <CentJours
+                  lignes={[
+                    { libelle: c.dep.nom, part: partDep, accent: true },
+                    { libelle: "Moyenne de la France", part: c.partJoursSeuilFrance, accent: false },
+                  ]}
+                />
+              </Graphique>
+              <PourVous>
+                <p>
+                  <strong>Des feux plus nombreux mais plus petits</strong> : l'enjeu est de les repérer et de les attaquer vite. Avec un danger élevé{" "}
+                  {nombre(partDep / c.partJoursSeuilFrance)} fois plus fréquent qu'en France, le renfort ne peut pas y être exceptionnel.
+                </p>
+              </PourVous>
             </div>
           </div>
-          <PourVous>
-            <p>
-              <strong>Les feux y sont plus nombreux mais plus petits</strong> : l'enjeu est de les repérer et de les attaquer vite, ce que visent patrouilles et
-              guet. Avec un danger élevé {nombre(c.dep.jours_seuil / c.dep.jours_bulletin / c.partJoursSeuilFrance)} fois plus fréquent qu'en France, le renfort ne
-              peut pas y être exceptionnel.
-            </p>
-          </PourVous>
         </>
       );
     },
@@ -562,9 +534,8 @@ export const DIAPOS: Diapo[] = [
                   <span className="diapo__code">{k.code}</span> {k.objectif}
                 </p>
                 <p className="diapo__indicateur-titre">{k.titre}</p>
-                <p className="diapo__indicateur-valeur">{pourcent(k.ratio.numerateur, k.ratio.denominateur)}</p>
-                <div className="diapo__jauge" aria-hidden="true">
-                  <span style={{ width: `${(100 * k.ratio.numerateur) / Math.max(1, k.ratio.denominateur)}%` }} />
+                <div className="diapo__indicateur-anneau">
+                  <Anneau part={k.ratio.numerateur / Math.max(1, k.ratio.denominateur)} libelle={k.code} />
                 </div>
                 <p className="diapo__indicateur-detail">
                   {nombre(k.ratio.numerateur)} sur {nombre(k.ratio.denominateur)} en {periode(c.saisons)} · {k.mesure}
@@ -642,46 +613,6 @@ export const DIAPOS: Diapo[] = [
         </>
       );
     },
-  },
-  {
-    id: "besoins",
-    court: "Ce qu'il nous faut",
-    rendu: (c) => (
-      <>
-        <p className="surtitre">Pour aller plus loin</p>
-        <h2 className="diapo__reponse">Trois informations que vous seuls détenez</h2>
-        <div className="diapo__deux-colonnes">
-          <div className="diapo__pile">
-            <div className="diapo__carte diapo__carte--accent">
-              <p className="diapo__carte-titre">Votre seuil de déclenchement actuel</p>
-              <p className="diapo__carte-detail">pour mesurer le point de départ de chaque indicateur</p>
-            </div>
-            <div className="diapo__carte diapo__carte--accent">
-              <p className="diapo__carte-titre">Le budget de la saison et le coût d'une journée de renfort</p>
-              <p className="diapo__carte-detail">pour traduire les jours en euros et fixer le plafond de jours</p>
-            </div>
-            <div className="diapo__carte diapo__carte--accent">
-              <p className="diapo__carte-titre">Vos plages et heures de patrouille de l'été 2026</p>
-              <p className="diapo__carte-detail">pour fixer la cible de l'indicateur I2</p>
-            </div>
-          </div>
-          <div className="diapo__pile">
-            <p className="diapo__intertitre">Les limites de nos chiffres</p>
-            <ul className="diapo__regles">
-              <li>
-                {c.saisons.length} saisons seulement ({nombre(c.joursBulletin)} jours) : une année particulière peut peser lourd.
-              </li>
-              <li>
-                {pourcent(c.feuxHorsPeriode, c.feux)} des feux partent hors de la période de l'indice.
-              </li>
-              <li>L'heure connue est celle de la première alerte, pas du départ du feu.</li>
-              <li>Le lieu est la commune, pas le massif.</li>
-              <li>Nous mesurons une règle de seuil, pas les jours où vous avez réellement renforcé.</li>
-            </ul>
-          </div>
-        </div>
-      </>
-    ),
   },
   {
     id: "suite",
