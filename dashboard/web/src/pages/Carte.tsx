@@ -12,7 +12,7 @@ import { comparaison, hectares, listeEt, nombre, pluriel, pourcent } from "../li
 import { indicesDesPlusGrands, moyenne, somme } from "../lib/stats";
 import type { Carte as DonneesCarte, CommuneCarte, Meta } from "../types/donnees";
 
-/** Barres miniatures de la fiche : les valeurs à risque sont en orange. */
+/** Barres miniatures de la fiche : les valeurs à risque sont dans la couleur d'accent. */
 function barresMini(valeurs: readonly number[], etiquettes: readonly string[], noms: readonly string[], enEvidence: ReadonlySet<number>, libelleMoyenne: string): Barre[] {
   const total = somme(valeurs);
   const moy = moyenne(valeurs);

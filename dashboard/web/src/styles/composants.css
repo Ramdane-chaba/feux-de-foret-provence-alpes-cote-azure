@@ -257,7 +257,7 @@ svg text {
 }
 
 .annotation--accent {
-  fill: #ffb27d;
+  fill: #a9c6ff;
 }
 
 .annotation--discret {
@@ -622,7 +622,7 @@ svg text {
 }
 
 .tableau__ligne--accent {
-  background: rgb(255 138 61 / 8%);
+  background: rgb(var(--accent-rgb) / 8%);
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
@@ -765,7 +765,7 @@ input[type="range"]:active::-webkit-slider-thumb {
 
 .segments .segments__actif {
   border-color: var(--accent);
-  background: rgb(255 138 61 / 16%);
+  background: rgb(var(--accent-rgb) / 16%);
   color: var(--encre);
 }
 

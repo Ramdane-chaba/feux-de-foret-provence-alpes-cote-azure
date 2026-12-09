@@ -1,6 +1,8 @@
 # Application web SDIS 13 – saison feux 2027
 
-Application de soutenance : un récit en cinq étapes, un simulateur de seuil, une carte animée, un calendrier des saisons et une synthèse imprimable. Elle complète le rapport Power BI (`dashboard/SDIS13/`) et lit les mêmes tables gold.
+Application de soutenance. Elle s'ouvre sur un **parcours de soutenance** de 12 diapos (`#/soutenance/1`) qui répond à la commande du SDIS 13 dans l'ordre du discours : la commande, nos cinq questions analytiques, une diapo par question (réponse en titre, un graphique, ce que la réponse change pour la direction), les indicateurs I1 à I3, la recommandation et le suivi de la saison 2027. Les flèches du clavier font défiler les diapos ; le mode présentation (plein écran) enchaîne ensuite sur les annexes.
+
+Les annexes servent à répondre aux questions : un récit en cinq étapes, un simulateur de seuil, une carte animée, un calendrier des saisons et une synthèse imprimable. L'application complète le rapport Power BI (`dashboard/SDIS13/`) et lit les mêmes tables gold.
 
 ## Lancer
 
@@ -39,7 +41,8 @@ Aucun chiffre issu des données n'est écrit dans les composants. Les paramètre
 | `jours.json` | Récit, Simulateur, Calendrier | un jour de bulletin par ligne : niveau, feux, météo |
 | `carte.json` | Carte | par commune : feux et hectares par année, feux par mois et par heure |
 | `communes-13.geojson` | Carte | contours simplifiés des communes (API Découpage administratif) |
-| `synthese.json` | Récit, Synthèse | indicateurs I1 et I2, feux par heure |
+| `synthese.json` | Soutenance, Récit, Synthèse | indicateurs I1 et I2, feux par heure |
+| `soutenance.json` | Soutenance | Q3 : jours avec feu par niveau ; Q5 : départements de PACA et France à niveau de danger égal |
 | `glossaire.json` | partout | les entrées de `docs/glossaire.md` |
 | `meta.json` | Ouverture, Carte, Synthèse | date de l'export, sources |
 

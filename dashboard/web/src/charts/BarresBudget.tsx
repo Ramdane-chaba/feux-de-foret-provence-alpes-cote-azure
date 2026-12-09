@@ -11,7 +11,7 @@ import type { Seuil } from "../types/donnees";
 import { cheminBarre } from "./Barres";
 
 /** Couleurs des saisons (identité de la série, la même partout dans l'application). */
-export const COULEURS_SAISONS = ["#38BDF8", "#FF8A3D", "#A78BFA"] as const;
+export const COULEURS_SAISONS = ["#2DD4BF", "#F472B6", "#A78BFA"] as const;
 
 interface Props {
   bilans: BilanSeuil[];

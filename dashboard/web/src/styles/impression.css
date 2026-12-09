@@ -18,7 +18,7 @@
     --encre: #0f172a;
     --encre-2: #1e293b;
     --encre-3: #475569;
-    --accent: #c2410c;
+    --accent: #1d4ed8;
     --ombre: none;
     --nav: 0px;
     color-scheme: light;
@@ -136,7 +136,7 @@
   }
 
   .tableau__ligne--accent {
-    background: #fff1e6;
+    background: #e8f0ff;
   }
 
   .axe__base {

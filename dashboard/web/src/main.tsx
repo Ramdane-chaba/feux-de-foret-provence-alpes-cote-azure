@@ -4,6 +4,7 @@ import App from "./App";
 import "./styles/base.css";
 import "./styles/composants.css";
 import "./styles/pages.css";
+import "./styles/soutenance.css";
 import "./styles/impression.css";
 
 const racine = document.getElementById("racine");

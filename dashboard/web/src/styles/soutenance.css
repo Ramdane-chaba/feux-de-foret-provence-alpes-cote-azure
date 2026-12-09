@@ -1,0 +1,877 @@
+/* Parcours de soutenance : une diapo par écran, lisible au vidéoprojecteur. */
+
+.navigation__groupe {
+  align-self: center;
+  margin: 0 4px 0 14px;
+  padding-left: 14px;
+  border-left: 1px solid var(--bordure);
+  color: var(--encre-3);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.navigation__lien--principal {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.soutenance {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--nav));
+}
+
+/* --- Progression --- */
+
+.soutenance__progression {
+  display: flex;
+  gap: 6px;
+  padding: 14px 40px 0;
+}
+
+.soutenance__point {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0 0;
+  border: 0;
+  border-top: 3px solid var(--bordure);
+  background: none;
+  color: var(--encre-3);
+  font: 500 0.68rem/1.2 var(--sans);
+  letter-spacing: 0.02em;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition), color var(--transition);
+}
+
+.soutenance__point span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.soutenance__point:hover {
+  color: var(--encre-2);
+}
+
+.soutenance__point--vu {
+  border-top-color: rgb(var(--accent-rgb) / 45%);
+}
+
+.soutenance__point--actif {
+  border-top-color: var(--accent);
+  color: var(--encre);
+}
+
+/* --- Diapo --- */
+
+.diapo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 22px;
+  width: min(100%, 1440px);
+  margin: 0 auto;
+  padding: 34px 56px 90px;
+  animation: entree-page 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.diapo__reponse {
+  max-width: 30ch;
+  font-size: clamp(1.9rem, 3.1vw, 2.9rem);
+}
+
+.diapo__question {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--encre-2);
+  font-size: 1.05rem;
+}
+
+.diapo__code {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgb(var(--accent-rgb) / 15%);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.diapo__corps {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.diapo__corps--egal {
+  grid-template-columns: 1fr 1fr;
+}
+
+.diapo__deux-colonnes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+.diapo__pile {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.diapo__intertitre {
+  color: var(--encre-3);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.diapo__note {
+  color: var(--encre-3);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* --- Cartes --- */
+
+.diapo__carte {
+  padding: 16px 20px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.diapo__carte--accent {
+  border-left: 4px solid var(--accent);
+}
+
+.diapo__carte--alerte {
+  border-left: 4px solid var(--alerte);
+}
+
+.diapo__carte-surtitre {
+  margin-bottom: 4px;
+  color: var(--encre-3);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.diapo__carte-titre {
+  color: var(--encre);
+  font-size: 1.12rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.diapo__carte-detail {
+  margin-top: 6px;
+  color: var(--encre-2);
+  font-size: 0.92rem;
+}
+
+.diapo__citation {
+  margin: 0;
+  padding: 4px 0 4px 18px;
+  border-left: 3px solid var(--bordure);
+  color: var(--encre);
+  font: italic 1.3rem/1.45 var(--serif);
+}
+
+.diapo__citation--contrainte {
+  border-left-color: var(--accent);
+}
+
+/* --- Ce que ça change pour vous --- */
+
+.diapo__pour-vous {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 22px;
+  border: 1px solid rgb(var(--accent-rgb) / 35%);
+  border-radius: var(--rayon);
+  background: linear-gradient(135deg, rgb(var(--accent-rgb) / 12%), rgb(var(--accent-rgb) / 3%));
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.diapo__pour-vous-titre {
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.diapo__pour-vous strong {
+  color: var(--encre);
+}
+
+/* --- Chiffres clés --- */
+
+.diapo__chiffre {
+  padding: 14px 20px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.diapo__chiffre-valeur {
+  font: 600 2.2rem/1.1 var(--serif);
+}
+
+.diapo__chiffre--accent .diapo__chiffre-valeur {
+  color: var(--accent);
+}
+
+.diapo__chiffre--alerte .diapo__chiffre-valeur {
+  color: var(--alerte);
+}
+
+.diapo__chiffre-libelle {
+  margin-top: 4px;
+  color: var(--encre-2);
+  font-size: 0.95rem;
+}
+
+/* --- Graphiques --- */
+
+.diapo__graphique {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px 20px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.diapo__graphique-titre {
+  color: var(--encre);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.diapo__source {
+  color: var(--encre-3);
+  font-size: 0.78rem;
+}
+
+.diapo__lecture {
+  color: var(--encre-2);
+  font-size: 1rem;
+}
+
+.diapo__lecture strong {
+  color: var(--accent);
+  font-size: 1.15rem;
+}
+
+/* --- Titre et fin --- */
+
+.diapo--titre,
+.diapo--suite {
+  justify-content: center;
+}
+
+.diapo__titre-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.diapo__titre-page h1 {
+  font-size: clamp(2.6rem, 5.4vw, 4.8rem);
+}
+
+.diapo__titre-page h1 em {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.diapo__equipe {
+  margin-top: 18px;
+  color: var(--encre-3);
+}
+
+.diapo__merci {
+  margin-top: 26px;
+  font-size: clamp(1.8rem, 2.8vw, 2.5rem);
+}
+
+.diapo__annexes {
+  color: var(--encre-2);
+}
+
+.diapo__annexes a {
+  color: var(--accent);
+}
+
+/* --- Nos questions --- */
+
+.diapo__decision {
+  max-width: 80ch;
+  padding-left: 18px;
+  border-left: 3px solid var(--accent);
+  color: var(--encre-2);
+  font: italic 1.2rem/1.5 var(--serif);
+}
+
+.diapo__questions {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.diapo__question-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  padding: 18px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition), transform var(--transition);
+}
+
+.diapo__question-carte:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.diapo__question-carte .diapo__code {
+  align-self: flex-start;
+}
+
+.diapo__question-titre {
+  font: 600 1.5rem/1.2 var(--serif);
+}
+
+.diapo__question-texte {
+  flex: 1;
+  color: var(--encre-2);
+  font-size: 0.98rem;
+  line-height: 1.45;
+}
+
+.diapo__question-arbitrage {
+  color: var(--encre-3);
+  font-size: 0.8rem;
+}
+
+/* --- Données --- */
+
+.diapo__sources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.diapo__regles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--encre-2);
+  font-size: 1.05rem;
+}
+
+.diapo__regles li {
+  position: relative;
+  padding-left: 22px;
+}
+
+.diapo__regles li::before {
+  content: "";
+  position: absolute;
+  top: 0.6em;
+  left: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+/* --- Seuils (Q4) --- */
+
+.diapo__seuils {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.diapo__seuil {
+  padding: 20px 22px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  opacity: 0.82;
+}
+
+.diapo__seuil--choisi {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), 0 18px 40px -24px rgb(var(--accent-rgb) / 60%);
+  opacity: 1;
+}
+
+.diapo__seuil-titre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.diapo__seuil-titre .badge {
+  margin-left: auto;
+}
+
+.diapo__pastille {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.diapo__seuil-valeur {
+  margin-top: 12px;
+  font: 600 3rem/1 var(--serif);
+}
+
+.diapo__seuil--choisi .diapo__seuil-valeur {
+  color: var(--accent);
+}
+
+.diapo__seuil-libelle {
+  color: var(--encre-2);
+}
+
+.diapo__seuil-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--bordure);
+  font-size: 0.95rem;
+}
+
+.diapo__seuil-details div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.diapo__seuil-details.diapo__seuil-details--empile div {
+  flex-direction: column;
+  gap: 0;
+}
+
+.diapo__seuil-details.diapo__seuil-details--empile dd {
+  text-align: left;
+}
+
+.diapo__seuil-details dt {
+  color: var(--encre-3);
+}
+
+.diapo__seuil-details dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* --- Indicateurs --- */
+
+.diapo__indicateurs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.diapo__indicateur {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 22px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+
+.diapo__indicateur-titre {
+  min-height: 2.8em;
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.diapo__indicateur-valeur {
+  color: var(--accent);
+  font: 600 3rem/1 var(--serif);
+}
+
+.diapo__jauge {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-haute);
+  overflow: hidden;
+}
+
+.diapo__jauge span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: jauge 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both 200ms;
+  transform-origin: left;
+}
+
+@keyframes jauge {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.diapo__indicateur-detail {
+  color: var(--encre-3);
+  font-size: 0.88rem;
+}
+
+/* --- Recommandation --- */
+
+.diapo__recommandations {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.diapo__recommandations li {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 18px 22px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--encre-2);
+  font-size: 1.05rem;
+}
+
+.diapo__numero {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--fond);
+  font: 700 1.4rem/1 var(--serif);
+}
+
+.diapo__reco-titre {
+  margin-bottom: 4px;
+  color: var(--encre);
+  font: 600 1.45rem/1.25 var(--serif);
+}
+
+/* --- Suivre 2027 --- */
+
+.diapo__etapes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  counter-reset: etape;
+}
+
+.diapo__etapes li {
+  padding: 18px 20px;
+  border-top: 3px solid var(--accent);
+  border-radius: 0 0 var(--rayon) var(--rayon);
+  background: var(--surface);
+  color: var(--encre-2);
+  font-size: 1.05rem;
+}
+
+.diapo__etapes span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--encre);
+  font: 600 1.3rem/1.2 var(--serif);
+}
+
+/* --- Commandes --- */
+
+.soutenance__commandes {
+  position: fixed;
+  left: 20px;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  background: rgb(17 24 39 / 92%);
+  color: var(--encre-2);
+  font-size: 0.82rem;
+}
+
+html.presentation .soutenance__commandes {
+  display: none;
+}
+
+html.presentation .soutenance__progression {
+  padding-top: 18px;
+}
+
+@media (max-width: 1100px) {
+  .diapo {
+    padding-inline: 24px;
+  }
+
+  .diapo__corps,
+  .diapo__corps--egal,
+  .diapo__deux-colonnes,
+  .diapo__seuils,
+  .diapo__indicateurs,
+  .diapo__sources,
+  .diapo__etapes {
+    grid-template-columns: 1fr;
+  }
+
+  .diapo__questions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .soutenance__progression {
+    padding-inline: 16px;
+  }
+
+  .soutenance__point span {
+    display: none;
+  }
+}
+
+/* --- Visuels propres au parcours (charts/Soutenance.tsx) --- */
+
+.diapo__centre {
+  display: flex;
+  justify-content: center;
+}
+
+.diapo__chiffres {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.diapo__chiffres .diapo__chiffre-valeur {
+  font-size: 1.8rem;
+}
+
+.diapo__classement {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.diapo__classement li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--encre-2);
+}
+
+.diapo__classement li span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(var(--accent-rgb) / 18%);
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.diapo__classement li strong {
+  margin-left: auto;
+  color: var(--encre);
+  font-weight: 600;
+}
+
+.diapo__tableau {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.diapo__tableau th,
+.diapo__tableau td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--bordure);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.diapo__tableau thead th {
+  color: var(--encre-3);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.diapo__tableau tbody th {
+  font-weight: 500;
+  text-align: left;
+}
+
+.diapo__tableau th:first-child {
+  text-align: left;
+}
+
+.diapo__tableau-choisi {
+  background: rgb(var(--accent-rgb) / 12%);
+}
+
+.diapo__tableau-choisi th,
+.diapo__tableau-choisi td {
+  color: var(--encre);
+  font-weight: 700;
+}
+
+.diapo__tableau .diapo__pastille {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.diapo__indicateur-anneau {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.bande__valeur {
+  font: 700 0.95rem var(--sans);
+}
+
+.horloge__valeur {
+  fill: var(--encre);
+  font: 600 2rem var(--serif);
+}
+
+.grille__pourcent {
+  font: 600 2.1rem var(--serif);
+}
+
+.grille__niveau {
+  fill: var(--encre);
+  font: 600 0.95rem var(--sans);
+}
+
+.grille__jour {
+  animation: apparition 360ms ease both;
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+.courbe__trace {
+  stroke-dasharray: 1600;
+  animation: trace 1200ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1600;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.courbe__libelle {
+  fill: var(--encre);
+  font: 600 0.95rem var(--sans);
+}
+
+.courbe__libelle--choisi {
+  fill: var(--accent);
+  font-size: 1.05rem;
+}
+
+.sucette__nom {
+  fill: var(--encre-2);
+  font: 500 0.95rem var(--sans);
+}
+
+.sucette__nom--nous {
+  fill: var(--encre);
+  font-weight: 700;
+}
+
+.sucette__valeur {
+  font: 700 1.15rem var(--sans);
+}
+
+.sucette__tige {
+  animation: apparition 600ms ease both;
+}
+
+.anneau__texte {
+  fill: var(--encre);
+  font: 600 1.6rem var(--serif);
+}
+
+.anneau__valeur {
+  animation: apparition 700ms ease both 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grille__jour,
+  .courbe__trace,
+  .sucette__tige,
+  .anneau__valeur {
+    animation: none;
+  }
+}
+
+.accolade {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.grille__jour,
+.anneau__valeur {
+  transform-box: fill-box;
+  transform-origin: center;
+}
