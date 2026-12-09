@@ -1,6 +1,6 @@
 # Application web SDIS 13 – saison feux 2027
 
-Application de soutenance. Elle s'ouvre sur un **parcours de soutenance** de 13 diapos (`#/soutenance/1`) qui répond à la commande du SDIS 13 dans l'ordre du discours : la commande, nos cinq questions analytiques, une diapo par question (réponse en titre, un graphique, ce que la réponse change pour la direction), les indicateurs I1 à I3, la recommandation, ce qu'il nous manque et le suivi de la saison 2027. Les flèches du clavier font défiler les diapos ; le mode présentation (plein écran) enchaîne ensuite sur les annexes.
+Application de soutenance. Elle s'ouvre sur un **parcours de soutenance** de 12 diapos (`#/soutenance/1`) qui répond à la commande du SDIS 13 dans l'ordre du discours : la commande, nos cinq questions analytiques, une diapo par question (réponse en titre, un graphique, ce que la réponse change pour la direction), les indicateurs I1 à I3, la recommandation et le suivi de la saison 2027. Les flèches du clavier font défiler les diapos ; le mode présentation (plein écran) enchaîne ensuite sur les annexes.
 
 Les annexes servent à répondre aux questions : un récit en cinq étapes, un simulateur de seuil, une carte animée, un calendrier des saisons et une synthèse imprimable. L'application complète le rapport Power BI (`dashboard/SDIS13/`) et lit les mêmes tables gold.
 
