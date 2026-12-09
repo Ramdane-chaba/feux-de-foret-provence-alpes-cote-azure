@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { Donnees } from "../components/Briques";
 import { DIAPOS } from "../components/Diapos";
+import { useInfobulle } from "../components/Infobulle";
 import { useEtapesPresentation, usePresentation } from "../components/Presentation";
 import { tous, useDonnees } from "../lib/donnees";
 import { calculer, type DonneesSoutenance } from "../lib/soutenance";
@@ -22,6 +23,9 @@ export default function Soutenance(): JSX.Element {
 function Parcours({ numero }: { numero: number }): JSX.Element {
   const naviguer = useNavigate();
   const presentation = usePresentation();
+  // Une infobulle ouverte sur la diapo précédente (la carte, par exemple) ne reste pas affichée.
+  const { cacher } = useInfobulle();
+  useEffect(() => cacher(), [numero, cacher]);
   const etat = tous(
     useDonnees("accueil"),
     useDonnees("recit"),
