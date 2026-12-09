@@ -1,4 +1,4 @@
-/** Carte des communes du département : teinte selon les feux de l'année, communes prioritaires cerclées d'orange. */
+/** Carte des communes du département : teinte selon les feux de l'année, communes prioritaires cerclées de la couleur d'accent. */
 
 import { interpolateRgbBasis } from "d3-interpolate";
 import { scaleSqrt } from "d3-scale";
@@ -28,7 +28,7 @@ const rampe = interpolateRgbBasis([...RAMPE_CARTE]);
 const BORD = 6;
 const HAUTEUR_MAX = 660;
 
-interface Emprise {
+export interface Emprise {
   xMin: number;
   yMax: number;
   largeur: number;
@@ -42,7 +42,7 @@ interface Emprise {
  * Projection plane locale (équirectangulaire centrée sur le département) : à l'échelle d'un département,
  * elle se confond avec Mercator, et elle évite la dépendance à l'ordre des sommets du GeoJSON.
  */
-function empriseDe(contours: ContoursCommunes): Emprise {
+export function empriseDe(contours: ContoursCommunes): Emprise {
   let lonMin = Infinity;
   let lonMax = -Infinity;
   let latMin = Infinity;

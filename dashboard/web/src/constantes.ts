@@ -49,7 +49,7 @@ export const COULEURS = {
   encre: "#F3F4F6",
   encreSecondaire: "#CBD5E1",
   encreDiscrete: "#8B98AD",
-  accent: "#FF8A3D",
+  accent: "#4F8CFF",
   neutre: "#5B6B85",
   neutreClair: "#94A3B8",
   bon: "#34D399",

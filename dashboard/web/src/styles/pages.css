@@ -9,7 +9,7 @@
   min-height: calc(100vh - var(--nav));
   overflow: hidden;
   background:
-    radial-gradient(120% 70% at 50% 108%, rgb(255 138 61 / 26%) 0%, rgb(194 65 12 / 10%) 38%, transparent 68%),
+    radial-gradient(120% 70% at 50% 108%, rgb(var(--accent-rgb) / 26%) 0%, rgb(29 78 216 / 10%) 38%, transparent 68%),
     radial-gradient(60% 40% at 12% 0%, rgb(56 189 248 / 6%), transparent 70%), var(--fond);
 }
 
@@ -694,7 +694,7 @@
 
 .fiche__liste button:hover {
   padding-left: 12px;
-  background: rgb(255 138 61 / 10%);
+  background: rgb(var(--accent-rgb) / 10%);
 }
 
 .fiche__liste span:last-child {
