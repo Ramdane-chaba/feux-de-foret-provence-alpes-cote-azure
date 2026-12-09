@@ -139,6 +139,39 @@ export interface Synthese {
   };
 }
 
+export interface NiveauJours {
+  niveau: Niveau;
+  jours: number;
+  jours_avec_feu: number;
+  feux: number;
+}
+
+export interface DepartementComparaison {
+  code_dep: string;
+  nom: string;
+  jours_bulletin: number;
+  /** Jours de niveau supérieur ou égal au seuil de référence. */
+  jours_seuil: number;
+  jours_seuil_avec_feu: number;
+  feux_jours_seuil: number;
+  /** Feux de forêt de la BDIFF, de annee_debut à annee_fin. */
+  feux: number;
+  grands_feux: number;
+  annee_debut: number;
+  annee_fin: number;
+}
+
+/** Parcours de soutenance : Q3 (jours avec feu par niveau) et Q5 (PACA et France). */
+export interface Soutenance {
+  saisons: number[];
+  seuil_reference: Seuil;
+  grand_feu_ha: number;
+  departement: string;
+  par_niveau: NiveauJours[];
+  paca: DepartementComparaison[];
+  france: { departements: number; jours_bulletin: number; jours_seuil: number };
+}
+
 export interface TermeGlossaire {
   id: string;
   terme: string;
@@ -163,5 +196,6 @@ export interface Fichiers {
   jours: Jours;
   carte: Carte;
   synthese: Synthese;
+  soutenance: Soutenance;
   glossaire: Glossaire;
 }

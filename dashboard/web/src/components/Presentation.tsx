@@ -6,7 +6,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { PAGES } from "../constantes";
+import { indicePage, PAGES } from "../constantes";
 
 type Direction = 1 | -1;
 /** Renvoie vrai si la page a traité la flèche (elle avait encore une étape dans cette direction). */
@@ -25,7 +25,7 @@ export function FournisseurPresentation({ children }: { children: ReactNode }): 
   const etapes = useRef<GestionEtapes | null>(null);
   const naviguer = useNavigate();
   const { pathname } = useLocation();
-  const indice = PAGES.findIndex((p) => p.chemin === pathname);
+  const indice = indicePage(pathname);
 
   const quitter = useCallback(() => {
     setActif(false);
@@ -46,7 +46,9 @@ export function FournisseurPresentation({ children }: { children: ReactNode }): 
     (direction: Direction) => {
       if (etapes.current?.(direction)) return;
       const suivant = PAGES[(indice === -1 ? 0 : indice) + direction];
-      if (suivant) naviguer(suivant.chemin);
+      if (!suivant) return;
+      // En revenant au parcours de soutenance depuis une annexe, reprendre à sa dernière diapo.
+      naviguer(suivant.chemin === "/soutenance" ? `/soutenance/${direction === -1 ? "fin" : "1"}` : suivant.chemin);
     },
     [indice, naviguer],
   );

@@ -68,12 +68,23 @@ export const DUREE_ANNEE_MS = 1100;
 /** Durée du comptage des chiffres de l'écran d'ouverture (ms). */
 export const DUREE_COMPTEUR_MS = 1600;
 
+/**
+ * Soutenance, Q5 : un département n'est comparé que s'il a eu au moins ce nombre de jours au seuil
+ * de référence sur les saisons croisées (en dessous, une part en % ne veut rien dire).
+ */
+export const MIN_JOURS_COMPARAISON = 30;
+
 /** Pages, dans l'ordre du mode présentation (flèches du clavier). */
 export const PAGES = [
-  { chemin: "/", titre: "Ouverture", court: "Ouverture" },
+  { chemin: "/soutenance", titre: "Soutenance", court: "Soutenance" },
   { chemin: "/recit", titre: "L'histoire en 5 étapes", court: "Récit" },
   { chemin: "/simulateur", titre: "Simulateur de décision", court: "Simulateur" },
   { chemin: "/carte", titre: "Carte des communes", court: "Carte" },
   { chemin: "/calendrier", titre: "Calendrier des saisons", court: "Calendrier" },
   { chemin: "/synthese", titre: "Synthèse", court: "Synthèse" },
 ] as const;
+
+/** Indice dans PAGES de la page affichée (une diapo /soutenance/3 appartient à /soutenance), ou -1. */
+export function indicePage(pathname: string): number {
+  return PAGES.findIndex((p) => pathname === p.chemin || pathname.startsWith(`${p.chemin}/`));
+}
